@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Pago Seguro</title>
+  
+  <!-- Google Fonts: Poppins para una tipografía moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome para iconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* --- Estilos Globales y Variables --- */
+    :root {
+      --primary-color: #0052cc;
+      --primary-hover-color: #003d99;
+      --success-color: #00875a;
+      --success-hover-color: #006644;
+      --warning-color: #ff991f;
+      --warning-hover-color: #cc7a00;
+      --background-color: #f4f5f7;
+      --card-background: #ffffff;
+      --text-color: #172b4d;
+      --text-secondary-color: #6b778c;
+      --border-color: #dfe1e6;
+      --shadow-light: 0 1px 2px 0 rgba(9, 30, 66, 0.25);
+      --shadow-medium: 0 4px 6px -1px rgba(9, 30, 66, 0.15), 0 2px 4px -1px rgba(9, 30, 66, 0.10);
+      --shadow-large: 0 10px 15px -3px rgba(9, 30, 66, 0.1), 0 4px 6px -2px rgba(9, 30, 66, 0.05);
+      --border-radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--background-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* --- Layout Principal --- */
+    .payment-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .payment-card {
+      background: var(--card-background);
+      width: 100%;
+      max-width: 480px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-large);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* --- Header --- */
+    .card-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-hover-color));
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .card-header i {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      opacity: 0.9;
+    }
+
+    .card-header h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .card-header p {
+      font-size: 0.9rem;
+      font-weight: 300;
+      margin-top: 5px;
+      opacity: 0.9;
+    }
+
+    /* --- Contenido de la Tarjeta --- */
+    .card-body {
+      padding: 30px;
+    }
+
+    .section {
+      margin-bottom: 25px;
+    }
+    
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-secondary-color);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      color: var(--primary-color);
+    }
+
+    /* --- Datos del Beneficiario --- */
+    .info-grid {
+      display: grid;
+      gap: 15px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      background-color: var(--background-color);
+      border-radius: var(--border-radius);
+      border-left: 4px solid var(--primary-color);
+      transition: box-shadow 0.2s ease-in-out;
+    }
+    
+    .info-item:hover {
+        box-shadow: var(--shadow-light);
+    }
+
+    .info-item-content {
+      display: flex;
+      align-items: center;
+      flex-grow: 1;
+    }
+
+    .info-item-content i {
+      font-size: 1.2rem;
+      color: var(--primary-color);
+      margin-right: 15px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .info-item .label {
+      font-size: 0.8rem;
+      color: var(--text-secondary-color);
+      font-weight: 500;
+    }
+
+    .info-item .value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-color);
+    }
+    
+    .copy-button {
+      background: none;
+      border: none;
+      color: var(--text-secondary-color);
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .copy-button:hover {
+      background-color: #e9ecef;
+      color: var(--primary-color);
+    }
+
+    /* --- Notificaciones --- */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background-color: #323232;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 1000;
+      box-shadow: var(--shadow-large);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* --- Notas --- */
+    .note {
+      background-color: #fff4e5;
+      border: 1px solid #ffe0b2;
+      border-radius: var(--border-radius);
+      padding: 15px;
+      font-size: 0.85rem;
+      color: #bf7e00;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .note i {
+      color: #ff991f;
+      margin-top: 2px;
+    }
+
+    /* --- Botones --- */
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      outline: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover-color);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-medium);
+    }
+
+    .btn-success {
+      background-color: var(--success-color);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: var(--success-hover-color);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-medium);
+    }
+
+    .btn-warning {
+      background-color: var(--warning-color);
+      color: var(--text-color);
+    }
+
+    .btn-warning:hover {
+      background-color: var(--warning-hover-color);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-medium);
+    }
+    
+    /* --- Estilos para el Formulario de Envío --- */
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 5px;
+        font-size: 0.9rem;
+    }
+    .form-group input[type="email"], .form-group input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* --- Responsive Design --- */
+    @media (max-width: 600px) {
+      .payment-container {
+        padding: 0;
+      }
+      .payment-card {
+        max-width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="payment-container">
+    <div class="payment-card">
+      
+      <!-- Header -->
+      <header class="card-header">
+        <i class="fas fa-lock"></i>
+        <h1>Portal de Pago Seguro</h1>
+        <p>Realiza tu pago de forma rápida y confiable</p>
+      </header>
+
+      <!-- Body -->
+      <div class="card-body">
+        
+        <!-- Sección de Datos Bancarios -->
+        <section class="section" id="datos-section">
+          <h2 class="section-title">
+            <i class="fas fa-university"></i>
+            Datos del Beneficiario
+          </h2>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-item-content">
+                <i class="fas fa-building-columns"></i>
+                <div>
+                  <div class="label">Banco</div>
+                  <div class="value">Banco Venezolano de Crédito (BVC)</div>
+                </div>
+              </div>
+              <button class="copy-button" onclick="copyToClipboard('Banco Venezolano de Crédito (BVC)', this)" title="Copiar">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+            <div class="info-item">
+              <div class="info-item-content">
+                <i class="fas fa-credit-card"></i>
+                <div>
+                  <div class="label">Número de Cuenta</div>
+                  <div class="value">0104-0019-8601-9016-2931</div>
+                </div>
+              </div>
+              <button class="copy-button" onclick="copyToClipboard('0104-0019-8601-9016-2931', this)" title="Copiar">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+            <div class="info-item">
+              <div class="info-item-content">
+                <i class="fas fa-user"></i>
+                <div>
+                  <div class="label">Titular</div>
+                  <div class="value">Leonardo Caraballo</div>
+                </div>
+              </div>
+              <button class="copy-button" onclick="copyToClipboard('Leonardo Caraballo', this)" title="Copiar">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+            <div class="info-item">
+              <div class="info-item-content">
+                <i class="fas fa-mobile-alt"></i>
+                <div>
+                  <div class="label">Teléfono Pago Móvil</div>
+                  <div class="value">0412-7712636</div>
+                </div>
+              </div>
+              <button class="copy-button" onclick="copyToClipboard('0412-7712636', this)" title="Copiar">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+            <div class="info-item">
+              <div class="info-item-content">
+                <i class="fas fa-id-card"></i>
+                <div>
+                  <div class="label">Cédula del Titular</div>
+                  <div class="value">V-15.808.376</div>
+                </div>
+              </div>
+              <button class="copy-button" onclick="copyToClipboard('V-15.808.376', this)" title="Copiar">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="note">
+            <i class="fas fa-info-circle"></i>
+            <div>
+              <strong>Importante:</strong> Estos datos funcionan tanto para transferencias bancarias como para pago móvil. Al momento de pagar, asegúrate de que el monto y el concepto sean correctos.
+            </div>
+          </div>
+          
+          <button class="btn btn-success" style="margin-top: 25px;" onclick="mostrarUpload()">
+            <i class="fas fa-check-circle"></i> He realizado el pago, subir comprobante
+          </button>
+        </section>
+
+        <!-- Sección de Carga de Imagen -->
+        <section class="section hidden" id="upload-section">
+          <h2 class="section-title">
+            <i class="fas fa-cloud-upload-alt"></i>
+            Subir Comprobante de Pago
+          </h2>
+          <div class="file-input-wrapper">
+            <label for="comprobante" class="file-input-label">
+              <i class="fas fa-image"></i>
+              <span id="file-name">Haz clic para seleccionar el archivo de imagen</span>
+            </label>
+            <input type="file" id="comprobante" accept="image/*" onchange="updateFileName(this)" />
+          </div>
+          <button class="btn btn-primary" style="margin-top: 20px;" onclick="mostrarOpciones()">
+            <i class="fas fa-arrow-right"></i> Continuar
+          </button>
+        </section>
+
+        <!-- SECCIÓN DE ENVÍO ACTUALIZADA -->
+        <section class="section hidden" id="send-section">
+          <h2 class="section-title">
+            <i class="fas fa-paper-plane"></i>
+            Enviar Comprobante
+          </h2>
+          
+          <!-- ¡IMPORTANTE! REEMPLAZA 'TU_FORMSPREE_ID' CON TU URL DE FORMSPREE -->
+          <form action="https://formspree.io/f/TU_FORMSPREE_ID" method="POST" enctype="multipart/form-data">
+            
+            <input type="hidden" name="_subject" value="Nuevo Comprobante de Pago desde el Portal">
+
+            <div class="form-group">
+              <label for="comprobante-file">Adjuntar comprobante de pago:</label>
+              <input type="file" name="comprobante" id="comprobante-file" accept="image/*" required>
+            </div>
+
+            <div class="form-group">
+              <label for="email-cliente">Tu correo (opcional, para responderte):</label>
+              <input type="email" name="email" id="email-cliente" placeholder="micorreo@ejemplo.com">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-envelope"></i> Enviar Comprobante por Correo
+            </button>
+          </form>
+
+          <p style="margin-top: 20px; text-align: center; font-size: 0.9rem; color: var(--text-secondary-color);">
+            O si prefieres, contáctanos por <a href="#" onclick="enviarWhatsapp(); return false;" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">WhatsApp</a>.
+          </p>
+        </section>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="card-footer">
+        <p>Tu transacción es segura. ¿Necesitas ayuda? <a href="#">Contáctanos</a></p>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- Notificación Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function mostrarUpload() {
+      document.getElementById("datos-section").classList.add("hidden");
+      document.getElementById("upload-section").classList.remove("hidden");
+    }
+
+    function updateFileName(input) {
+      const fileName = input.files[0]?.name || "Haz clic para seleccionar el archivo de imagen";
+      document.getElementById("file-name").textContent = fileName;
+    }
+
+    function mostrarOpciones() {
+      const fileInput = document.getElementById("comprobante");
+      if (fileInput.files.length === 0) {
+        alert("Por favor, selecciona una imagen del comprobante antes de continuar.");
+        return;
+      }
+      document.getElementById("upload-section").classList.add("hidden");
+      document.getElementById("send-section").classList.remove("hidden");
+    }
+
+    function enviarWhatsapp() {
+      const mensaje = "Hola, adjunto comprobante de pago.";
+      const numero = "584127712636"; // tu número en formato internacional
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      let url;
+      if (isMobile) {
+        url = `whatsapp://send?phone=${numero}&text=${encodeURIComponent(mensaje)}`;
+      } else {
+        url = `https://web.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(mensaje)}`;
+      }
+      window.open(url, "_blank");
+    }
+    
+    // --- Funcionalidad de Copiar al Portapapeles ---
+    function copyToClipboard(text, buttonElement) {
+      navigator.clipboard.writeText(text).then(() => {
+        const originalIcon = buttonElement.innerHTML;
+        buttonElement.innerHTML = '<i class="fas fa-check"></i>';
+        showToast('¡Copiado al portapapeles!');
+        setTimeout(() => { buttonElement.innerHTML = originalIcon; }, 2000);
+      }).catch(err => {
+        console.error('Error al copiar el texto: ', err);
+        showToast('Error al copiar el texto');
+      });
+    }
+
+    function showToast(message) {
+      const toastElement = document.getElementById('toast');
+      toastElement.textContent = message;
+      toastElement.classList.add('show');
+      setTimeout(() => { toastElement.classList.remove('show'); }, 3000);
+    }
+  </script>
+
+</body>
+</html>
